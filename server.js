@@ -51,6 +51,14 @@ const server = createServer(async (request, response) => {
   }
 });
 
+server.on('error', (error) => {
+  if (error.code !== 'EADDRINUSE') throw error;
+  console.error(`Port ${PORT} is already being used by another program.`);
+  console.error(`The app may already be running: try http://localhost:${PORT}`);
+  console.error('If not, stop the other program with Ctrl+C in its terminal, then try again.');
+  process.exit(1);
+});
+
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Offline Notes is running at http://localhost:${PORT}`);
 });
