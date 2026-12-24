@@ -9,6 +9,7 @@
   --muted: #5a655e;
   --accent: #1f6b4f;
   --on-accent: #ffffff;
+  --danger: #b3261e;
   --radius: 8px;
 }
 
@@ -22,6 +23,7 @@
     --muted: #a0aba4;
     --accent: #6fcba5;
     --on-accent: #0d1a14;
+    --danger: #ff9d94;
   }
 }
 
@@ -106,6 +108,11 @@ textarea {
   cursor: not-allowed;
 }
 
+.button-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 /* Layout: one column on phones, list beside editor on wider screens */
 
 .layout {
@@ -130,9 +137,48 @@ textarea {
 }
 
 .note-list {
-  margin: 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+.note-item {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.note-item:hover {
+  background: var(--surface);
+}
+
+.note-item[aria-current="true"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.note-item-title,
+.note-item-preview,
+.note-item-date {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-item-title {
+  font-weight: 600;
+}
+
+.note-item-preview,
+.note-item-date {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .editor {
@@ -148,6 +194,18 @@ textarea {
   flex: 1;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.save-status {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .note-title,
@@ -181,7 +239,27 @@ textarea {
   margin: auto;
 }
 
+/* Phones show either the list or the open note, not both. */
+@media (max-width: 47.99rem) {
+  .layout:not(.has-open-note) .editor,
+  .layout.has-open-note .sidebar {
+    display: none;
+  }
+
+  .layout {
+    grid-template-rows: 1fr;
+  }
+
+  .sidebar {
+    border-bottom: 0;
+  }
+}
+
 @media (min-width: 48rem) {
+  .button-back {
+    display: none;
+  }
+
   .layout {
     grid-template-rows: 1fr;
     grid-template-columns: 20rem 1fr;
