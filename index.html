@@ -13,10 +13,15 @@
   <body>
     <header class="app-header">
       <h1>Offline Notes</h1>
+      <p id="connection" class="connection" role="status"></p>
       <button id="new-note" class="button button-primary" type="button" disabled>
         New note
       </button>
     </header>
+
+    <p id="offline-notice" class="offline-notice" role="status" hidden>
+      You can keep working. Your notes are saved on this device.
+    </p>
 
     <div id="storage-alert" class="alert" role="alert" hidden>
       <p id="storage-alert-message"></p>

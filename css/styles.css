@@ -10,6 +10,7 @@
   --accent: #1f6b4f;
   --on-accent: #ffffff;
   --danger: #b3261e;
+  --warning: #8a5300;
   --radius: 8px;
 }
 
@@ -24,6 +25,7 @@
     --accent: #6fcba5;
     --on-accent: #0d1a14;
     --danger: #ff9d94;
+    --warning: #f0bd6a;
   }
 }
 
@@ -86,6 +88,42 @@ textarea {
 .app-header h1 {
   margin: 0;
   font-size: 1.25rem;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 auto 0 0;
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+
+/* A filled dot when online and a hollow one when offline. */
+.connection:not(:empty)::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.connection.is-offline {
+  color: var(--warning);
+}
+
+.connection.is-offline::before {
+  background: transparent;
+}
+
+.offline-notice {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--warning);
+  font-size: 0.875rem;
 }
 
 .button {

@@ -1,5 +1,6 @@
 // Entry point. Connects the page to the storage functions in db.js.
 
+import { watchConnection } from './connection.js';
 import { deleteNote, getAllNotes, onStorageBlocked, saveNote } from './db.js';
 import { registerServiceWorker } from './offline.js';
 
@@ -17,6 +18,8 @@ const STORAGE_HELP = {
 };
 
 const layout = document.querySelector('#layout');
+const connection = document.querySelector('#connection');
+const offlineNotice = document.querySelector('#offline-notice');
 const storageAlert = document.querySelector('#storage-alert');
 const storageAlertMessage = document.querySelector('#storage-alert-message');
 const retryButton = document.querySelector('#retry');
@@ -337,6 +340,12 @@ onStorageBlocked(() => {
 });
 
 loadNotes();
+
+watchConnection((online) => {
+  connection.textContent = online ? 'Online' : 'Offline';
+  connection.classList.toggle('is-offline', !online);
+  offlineNotice.hidden = online;
+});
 
 registerServiceWorker((activate) => {
   activateUpdate = activate;
