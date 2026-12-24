@@ -18,3 +18,27 @@ loaded once, it keeps working without an internet connection.
 
 HTML, CSS, and JavaScript (ES modules), with IndexedDB and the Service Worker
 API. No framework and no build step.
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org) 18 or newer. There is nothing to install.
+
+```bash
+npm start
+```
+
+Then open <http://localhost:3000>. To use another port, set the `PORT`
+environment variable.
+
+Use the local server rather than opening `index.html` directly, because service
+workers only run on `localhost` or HTTPS.
+
+## Project structure
+
+| Path             | Purpose                            |
+| ---------------- | ---------------------------------- |
+| `index.html`     | Page structure                     |
+| `css/styles.css` | Layout, colours, light/dark themes |
+| `js/app.js`      | App entry point                    |
+| `icons/`         | App icon                           |
+| `server.js`      | Local development server           |
