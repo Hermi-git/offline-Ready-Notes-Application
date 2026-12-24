@@ -28,8 +28,14 @@
           autocomplete="off"
           disabled
         />
+        <p id="search-status" class="search-status" role="status"></p>
         <ul id="note-list" class="note-list"></ul>
-        <p id="list-empty" class="empty-state">No notes yet.</p>
+        <div id="list-empty" class="empty-state" hidden>
+          <p id="list-empty-message"></p>
+          <button id="clear-search" class="button" type="button" hidden>
+            Clear search
+          </button>
+        </div>
       </section>
 
       <section class="editor" aria-label="Editor">

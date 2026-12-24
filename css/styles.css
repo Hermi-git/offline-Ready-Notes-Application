@@ -136,6 +136,16 @@ textarea {
   background: var(--surface);
 }
 
+.search-status {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.search-status:empty {
+  display: none;
+}
+
 .note-list {
   margin: 0.75rem 0 0;
   padding: 0;
@@ -233,6 +243,11 @@ textarea {
   padding: 1.5rem 0;
   color: var(--muted);
   text-align: center;
+}
+
+.empty-state p {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .editor .empty-state {
