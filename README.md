@@ -39,6 +39,15 @@ so notes saved at `localhost:3000` do not appear at `127.0.0.1:5500`.
 Use the local server rather than opening `index.html` directly, because service
 workers only run on `localhost` or HTTPS.
 
+## Install it as an app
+
+Open the app in Chrome or Edge and choose the install icon in the address bar.
+On Android, use **Install app** or **Add to Home screen** in the browser menu. On
+an iPhone or iPad, use **Share → Add to Home Screen** in Safari.
+
+The installed app opens in its own window and also works offline. Installing on a
+phone needs an HTTPS address, because `localhost` only refers to the same device.
+
 ## Changing the code
 
 The service worker shows saved copies of the app's files, so an edit does not
@@ -50,14 +59,15 @@ that people who already use the app receive it. Add new files to `APP_FILES`.
 
 ## Project structure
 
-| Path               | Purpose                            |
-| ------------------ | ---------------------------------- |
-| `index.html`       | Page structure                     |
-| `css/styles.css`   | Layout, colours, light/dark themes |
-| `js/app.js`        | App entry point                    |
-| `js/connection.js` | Checks if the app is online        |
-| `js/db.js`         | Saves and loads notes (IndexedDB)  |
-| `js/offline.js`    | Turns on the service worker        |
-| `sw.js`            | Keeps the app's files for offline  |
-| `icons/`           | App icon                           |
-| `server.js`        | Local development server           |
+| Path                   | Purpose                                 |
+| ---------------------- | --------------------------------------- |
+| `index.html`           | Page structure                          |
+| `css/styles.css`       | Layout, colours, light/dark themes      |
+| `js/app.js`            | App entry point                         |
+| `js/connection.js`     | Checks if the app is online             |
+| `js/db.js`             | Saves and loads notes (IndexedDB)       |
+| `js/offline.js`        | Turns on the service worker             |
+| `sw.js`                | Keeps the app's files for offline       |
+| `manifest.webmanifest` | Name, colours, and icons for installing |
+| `icons/`               | App icons                               |
+| `server.js`            | Local development server                |
