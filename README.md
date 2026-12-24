@@ -3,14 +3,14 @@
 A notes app for creating, editing, searching, and deleting notes. After it has
 loaded once, it keeps working without an internet connection.
 
-> Work in progress. Features are built one GitHub issue at a time.
+![The app working offline with saved notes](docs/screenshots/3-refreshed-offline.png)
 
-## Planned features
+## Features
 
 - Create, edit, search, and delete notes
 - Notes saved in IndexedDB, so they survive reloads
-- App shell cached by a service worker, so the app opens offline
-- Clear online/offline status
+- The app's own files saved by a service worker, so it opens offline
+- Online/offline status that updates by itself
 - Helpful empty states and storage error messages
 - Installable as a Progressive Web App
 
@@ -18,6 +18,15 @@ loaded once, it keeps working without an internet connection.
 
 HTML, CSS, and JavaScript (ES modules), with IndexedDB and the Service Worker
 API. No framework and no build step.
+
+## How offline support works
+
+- **Notes** are saved in IndexedDB on the device, so they never need a connection.
+- **The app's files** are saved by a service worker on the first visit and are used
+  from then on, online or offline.
+
+Read the full [offline strategy](docs/offline-strategy.md) and see the
+[test evidence with screenshots](docs/test-evidence.md).
 
 ## Run it locally
 
@@ -70,4 +79,5 @@ that people who already use the app receive it. Add new files to `APP_FILES`.
 | `sw.js`                | Keeps the app's files for offline       |
 | `manifest.webmanifest` | Name, colours, and icons for installing |
 | `icons/`               | App icons                               |
+| `docs/`                | Offline strategy and test evidence      |
 | `server.js`            | Local development server                |
