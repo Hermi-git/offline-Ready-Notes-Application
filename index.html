@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A notes app that keeps working offline." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Offline Notes</title>
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Offline Notes</h1>
+      <button id="new-note" class="button button-primary" type="button" disabled>
+        New note
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="sidebar" aria-label="Notes">
+        <label class="visually-hidden" for="search">Search notes</label>
+        <input
+          id="search"
+          type="search"
+          placeholder="Search notes"
+          autocomplete="off"
+          disabled
+        />
+        <ul id="note-list" class="note-list"></ul>
+        <p id="list-empty" class="empty-state">No notes yet.</p>
+      </section>
+
+      <section class="editor" aria-label="Editor">
+        <p id="editor-empty" class="empty-state">
+          Select a note to read or edit it.
+        </p>
+        <form id="editor-form" class="editor-form" hidden>
+          <label class="visually-hidden" for="note-title">Title</label>
+          <input
+            id="note-title"
+            class="note-title"
+            type="text"
+            placeholder="Title"
+            autocomplete="off"
+          />
+          <label class="visually-hidden" for="note-body">Note</label>
+          <textarea
+            id="note-body"
+            class="note-body"
+            placeholder="Start writing…"
+          ></textarea>
+        </form>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="noscript">This app needs JavaScript to be turned on.</p>
+    </noscript>
+  </body>
+</html>

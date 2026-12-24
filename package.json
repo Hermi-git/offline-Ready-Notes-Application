@@ -1,0 +1,13 @@
+{
+  "name": "offline-ready-notes",
+  "version": "1.0.0",
+  "description": "A notes app that keeps working offline.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
