@@ -3,7 +3,7 @@
 
 // Change this number whenever a file in APP_FILES changes. Browsers keep using
 // the old copies until they see a different sw.js.
-const VERSION = 2;
+const VERSION = 3;
 
 const CACHE_PREFIX = 'offline-notes-app-';
 const CACHE_NAME = `${CACHE_PREFIX}v${VERSION}`;
@@ -17,7 +17,12 @@ const APP_FILES = [
   'js/connection.js',
   'js/db.js',
   'js/offline.js',
+  'manifest.webmanifest',
   'icons/icon.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
 ];
 
 // Install: download every file. If one fails, the install fails and the
