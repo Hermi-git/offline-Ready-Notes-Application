@@ -10,6 +10,37 @@ const DB_VERSION = 1;
 const STORE = 'notes';
 
 let dbPromise = null;
+let handleBlocked = () => {};
+
+/**
+ * Every function in this file rejects with a StorageError. Its code says what
+ * went wrong:
+ *   'unavailable' the browser does not allow storage
+ *   'full'        there is no space left
+ *   'outdated'    another tab is running a newer version of the app
+ *   'unknown'     anything else
+ */
+export class StorageError extends Error {
+  constructor(code, cause) {
+    super(`Storage error: ${code}`, { cause });
+    this.name = 'StorageError';
+    this.code = code;
+  }
+}
+
+function toStorageError(error, fallbackCode) {
+  if (error?.name === 'QuotaExceededError') return new StorageError('full', error);
+  if (error?.name === 'VersionError') return new StorageError('outdated', error);
+  return new StorageError(fallbackCode, error);
+}
+
+/**
+ * Sets a function to call when another open tab is holding up a database
+ * upgrade. The waiting call continues by itself once that tab is closed.
+ */
+export function onStorageBlocked(handler) {
+  handleBlocked = handler;
+}
 
 // Opens the database once and reuses that connection for every call.
 function openDatabase() {
@@ -18,8 +49,13 @@ function openDatabase() {
 
     // Runs only the first time, or when DB_VERSION is increased.
     request.onupgradeneeded = () => {
-      request.result.createObjectStore(STORE, { keyPath: 'id' });
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'id' });
+      }
     };
+
+    request.onblocked = () => handleBlocked();
 
     request.onsuccess = () => {
       const db = request.result;
@@ -38,7 +74,7 @@ function openDatabase() {
     request.onerror = () => reject(request.error);
   }).catch((error) => {
     dbPromise = null; // Allow the next call to try again.
-    throw error;
+    throw toStorageError(error, 'unavailable');
   });
 
   return dbPromise;
@@ -50,6 +86,7 @@ async function withStore(mode, work) {
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
+    // This line throws if the browser has dropped the connection.
     const transaction = db.transaction(STORE, mode);
     let result;
 
@@ -59,6 +96,10 @@ async function withStore(mode, work) {
     work(transaction.objectStore(STORE), (value) => {
       result = value;
     });
+  }).catch((error) => {
+    // Open a new connection next time, in case this one is no longer usable.
+    if (error?.name === 'InvalidStateError') dbPromise = null;
+    throw toStorageError(error, 'unknown');
   });
 }
 
