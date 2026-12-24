@@ -50,13 +50,14 @@ that people who already use the app receive it. Add new files to `APP_FILES`.
 
 ## Project structure
 
-| Path             | Purpose                            |
-| ---------------- | ---------------------------------- |
-| `index.html`     | Page structure                     |
-| `css/styles.css` | Layout, colours, light/dark themes |
-| `js/app.js`      | App entry point                    |
-| `js/db.js`       | Saves and loads notes (IndexedDB)  |
-| `js/offline.js`  | Turns on the service worker        |
-| `sw.js`          | Keeps the app's files for offline  |
-| `icons/`         | App icon                           |
-| `server.js`      | Local development server           |
+| Path               | Purpose                            |
+| ------------------ | ---------------------------------- |
+| `index.html`       | Page structure                     |
+| `css/styles.css`   | Layout, colours, light/dark themes |
+| `js/app.js`        | App entry point                    |
+| `js/connection.js` | Checks if the app is online        |
+| `js/db.js`         | Saves and loads notes (IndexedDB)  |
+| `js/offline.js`    | Turns on the service worker        |
+| `sw.js`            | Keeps the app's files for offline  |
+| `icons/`           | App icon                           |
+| `server.js`        | Local development server           |

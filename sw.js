@@ -3,7 +3,7 @@
 
 // Change this number whenever a file in APP_FILES changes. Browsers keep using
 // the old copies until they see a different sw.js.
-const VERSION = 1;
+const VERSION = 2;
 
 const CACHE_PREFIX = 'offline-notes-app-';
 const CACHE_NAME = `${CACHE_PREFIX}v${VERSION}`;
@@ -14,6 +14,7 @@ const APP_FILES = [
   'index.html',
   'css/styles.css',
   'js/app.js',
+  'js/connection.js',
   'js/db.js',
   'js/offline.js',
   'icons/icon.svg',
