@@ -1,6 +1,7 @@
 // Entry point. Connects the page to the storage functions in db.js.
 
 import { deleteNote, getAllNotes, onStorageBlocked, saveNote } from './db.js';
+import { registerServiceWorker } from './offline.js';
 
 // How long to wait after the last key press before saving.
 const SAVE_DELAY = 400;
@@ -19,6 +20,8 @@ const layout = document.querySelector('#layout');
 const storageAlert = document.querySelector('#storage-alert');
 const storageAlertMessage = document.querySelector('#storage-alert-message');
 const retryButton = document.querySelector('#retry');
+const updateNotice = document.querySelector('#update-notice');
+const updateButton = document.querySelector('#update');
 const newNoteButton = document.querySelector('#new-note');
 const searchInput = document.querySelector('#search');
 const searchStatus = document.querySelector('#search-status');
@@ -46,6 +49,7 @@ let saveTimer = null;
 let saveQueue = Promise.resolve(true);
 let savesRunning = 0;
 let retryAction = null; // What the Try again button does.
+let activateUpdate = null; // Switches to a new version of the app.
 
 /* Storage problems */
 
@@ -270,6 +274,11 @@ retryButton.addEventListener('click', async () => {
   if (storageAlert.hidden) (current ? bodyInput : newNoteButton).focus();
 });
 
+updateButton.addEventListener('click', async () => {
+  // Updating reloads the page, so save first.
+  if (await finishSaving()) activateUpdate();
+});
+
 searchInput.addEventListener('input', renderList);
 clearSearchButton.addEventListener('click', () => {
   searchInput.value = '';
@@ -328,3 +337,8 @@ onStorageBlocked(() => {
 });
 
 loadNotes();
+
+registerServiceWorker((activate) => {
+  activateUpdate = activate;
+  updateNotice.hidden = false;
+});

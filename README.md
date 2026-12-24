@@ -39,6 +39,15 @@ so notes saved at `localhost:3000` do not appear at `127.0.0.1:5500`.
 Use the local server rather than opening `index.html` directly, because service
 workers only run on `localhost` or HTTPS.
 
+## Changing the code
+
+The service worker shows saved copies of the app's files, so an edit does not
+appear on a normal refresh. While developing in Chrome or Edge, open DevTools
+(F12), go to **Application → Service workers**, and tick **Update on reload**.
+
+Before committing a change to any app file, increase `VERSION` in `sw.js` so
+that people who already use the app receive it. Add new files to `APP_FILES`.
+
 ## Project structure
 
 | Path             | Purpose                            |
@@ -47,5 +56,7 @@ workers only run on `localhost` or HTTPS.
 | `css/styles.css` | Layout, colours, light/dark themes |
 | `js/app.js`      | App entry point                    |
 | `js/db.js`       | Saves and loads notes (IndexedDB)  |
+| `js/offline.js`  | Turns on the service worker        |
+| `sw.js`          | Keeps the app's files for offline  |
 | `icons/`         | App icon                           |
 | `server.js`      | Local development server           |
