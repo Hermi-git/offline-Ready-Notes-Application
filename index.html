@@ -18,7 +18,7 @@
       </button>
     </header>
 
-    <main class="layout">
+    <main id="layout" class="layout">
       <section class="sidebar" aria-label="Notes">
         <label class="visually-hidden" for="search">Search notes</label>
         <input
@@ -34,9 +34,18 @@
 
       <section class="editor" aria-label="Editor">
         <p id="editor-empty" class="empty-state">
-          Select a note to read or edit it.
+          Select a note, or create a new one.
         </p>
         <form id="editor-form" class="editor-form" hidden>
+          <div class="editor-toolbar">
+            <button id="back" class="button button-back" type="button">
+              Back to notes
+            </button>
+            <span id="save-status" class="save-status"></span>
+            <button id="delete-note" class="button button-danger" type="button">
+              Delete
+            </button>
+          </div>
           <label class="visually-hidden" for="note-title">Title</label>
           <input
             id="note-title"
