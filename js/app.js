@@ -1,11 +1,24 @@
 // Entry point. Connects the page to the storage functions in db.js.
 
-import { deleteNote, getAllNotes, saveNote } from './db.js';
+import { deleteNote, getAllNotes, onStorageBlocked, saveNote } from './db.js';
 
 // How long to wait after the last key press before saving.
 const SAVE_DELAY = 400;
 
+// What to tell the user for each StorageError code in db.js.
+const STORAGE_HELP = {
+  unavailable:
+    'This browser is not allowing the app to store data. Check your privacy settings, or leave private browsing.',
+  full: 'There is no storage space left. Free up some space, then try again.',
+  outdated:
+    'A newer version of the app is open in another tab. Copy any unsaved text, then refresh this page.',
+  unknown: 'Something went wrong with the browser storage.',
+};
+
 const layout = document.querySelector('#layout');
+const storageAlert = document.querySelector('#storage-alert');
+const storageAlertMessage = document.querySelector('#storage-alert-message');
+const retryButton = document.querySelector('#retry');
 const newNoteButton = document.querySelector('#new-note');
 const searchInput = document.querySelector('#search');
 const searchStatus = document.querySelector('#search-status');
@@ -32,6 +45,27 @@ let dirty = false; // True when the editor has changes that are not saved.
 let saveTimer = null;
 let saveQueue = Promise.resolve(true);
 let savesRunning = 0;
+let retryAction = null; // What the Try again button does.
+
+/* Storage problems */
+
+function showAlert(message, retry = null) {
+  storageAlertMessage.textContent = message;
+  retryAction = retry;
+  retryButton.hidden = !retry;
+  storageAlert.hidden = false;
+}
+
+function hideAlert() {
+  storageAlert.hidden = true;
+}
+
+function showStorageError(summary, error, retry) {
+  console.error(summary, error);
+  const help = STORAGE_HELP[error.code] ?? STORAGE_HELP.unknown;
+  // Trying again cannot help an outdated page. It has to be refreshed.
+  showAlert(`${summary} ${help}`, error.code === 'outdated' ? null : retry);
+}
 
 /* Searching */
 
@@ -142,14 +176,15 @@ async function saveNow() {
       current = saved;
       if (!dirty) saveStatus.textContent = 'Saved';
     }
+    hideAlert();
     renderList();
     return true;
   } catch (error) {
-    console.error('Could not save the note', error);
     if (current?.id === id) {
       dirty = true; // Keep the text marked as unsaved.
       saveStatus.textContent = 'Not saved';
     }
+    showStorageError('Your latest changes are not saved.', error, saveCurrent);
     return false;
   } finally {
     savesRunning -= 1;
@@ -214,12 +249,13 @@ async function deleteCurrentNote() {
   clearTimeout(saveTimer);
   await saveQueue; // Let a running save finish, so it cannot restore the note.
   try {
-    await deleteNote(id);
+    // A new note that was never saved is not in the database.
+    if (notes.some((note) => note.id === id)) await deleteNote(id);
   } catch (error) {
-    console.error('Could not delete the note', error);
-    saveStatus.textContent = 'Not deleted';
+    showStorageError('The note was not deleted.', error, deleteCurrentNote);
     return;
   }
+  hideAlert();
   notes = notes.filter((note) => note.id !== id);
   if (current?.id === id) showInEditor(null);
   else renderList();
@@ -227,6 +263,12 @@ async function deleteCurrentNote() {
 }
 
 /* Events */
+
+retryButton.addEventListener('click', async () => {
+  await retryAction?.();
+  // The button disappears when the retry works, so move focus somewhere useful.
+  if (storageAlert.hidden) (current ? bodyInput : newNoteButton).focus();
+});
 
 searchInput.addEventListener('input', renderList);
 clearSearchButton.addEventListener('click', () => {
@@ -266,13 +308,23 @@ window.addEventListener('beforeunload', (event) => {
 
 /* Start */
 
-try {
-  notes = await getAllNotes();
+async function loadNotes() {
+  try {
+    notes = await getAllNotes();
+  } catch (error) {
+    showStorageError('Your notes could not be loaded.', error, loadNotes);
+    return;
+  }
+  hideAlert();
   renderList();
   newNoteButton.disabled = false;
   searchInput.disabled = false;
-} catch (error) {
-  console.error('Could not load notes', error);
-  listEmptyMessage.textContent = 'Your notes could not be loaded.';
-  listEmpty.hidden = false;
 }
+
+onStorageBlocked(() => {
+  showAlert(
+    'The app is being updated, but it is still open in another tab. Close the other tabs to continue.',
+  );
+});
+
+loadNotes();
