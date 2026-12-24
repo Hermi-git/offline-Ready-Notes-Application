@@ -7,8 +7,12 @@ const SAVE_DELAY = 400;
 
 const layout = document.querySelector('#layout');
 const newNoteButton = document.querySelector('#new-note');
+const searchInput = document.querySelector('#search');
+const searchStatus = document.querySelector('#search-status');
+const clearSearchButton = document.querySelector('#clear-search');
 const noteList = document.querySelector('#note-list');
 const listEmpty = document.querySelector('#list-empty');
+const listEmptyMessage = document.querySelector('#list-empty-message');
 const editorForm = document.querySelector('#editor-form');
 const editorEmpty = document.querySelector('#editor-empty');
 const backButton = document.querySelector('#back');
@@ -28,6 +32,18 @@ let dirty = false; // True when the editor has changes that are not saved.
 let saveTimer = null;
 let saveQueue = Promise.resolve(true);
 let savesRunning = 0;
+
+/* Searching */
+
+// Returns the notes whose title or body contains the text, ignoring case.
+function findNotes(text) {
+  const wanted = text.toLowerCase();
+  return notes.filter(
+    (note) =>
+      note.title.toLowerCase().includes(wanted) ||
+      note.body.toLowerCase().includes(wanted),
+  );
+}
 
 /* Showing notes on the page */
 
@@ -59,10 +75,13 @@ function createListItem(note) {
   return item;
 }
 
+// Returns false if the note is not in the list, for example during a search.
 function focusListItem(id) {
-  [...noteList.querySelectorAll('.note-item')]
-    .find((button) => button.dataset.id === id)
-    ?.focus();
+  const button = [...noteList.querySelectorAll('.note-item')].find(
+    (item) => item.dataset.id === id,
+  );
+  button?.focus();
+  return Boolean(button);
 }
 
 function renderList() {
@@ -71,8 +90,21 @@ function renderList() {
     ? document.activeElement.dataset.id
     : null;
 
-  noteList.replaceChildren(...notes.map(createListItem));
-  listEmpty.hidden = notes.length > 0;
+  const searchText = searchInput.value.trim();
+  const visible = searchText ? findNotes(searchText) : notes;
+
+  noteList.replaceChildren(...visible.map(createListItem));
+  searchStatus.textContent = searchText
+    ? `${visible.length} of ${notes.length} notes`
+    : '';
+
+  // An empty list means one of two things, and each needs its own message.
+  const noMatches = notes.length > 0 && visible.length === 0;
+  listEmptyMessage.textContent = noMatches
+    ? `No notes match "${searchText}".`
+    : 'No notes yet. Choose New note to write your first one.';
+  clearSearchButton.hidden = !noMatches;
+  listEmpty.hidden = visible.length > 0;
 
   if (focusedId) focusListItem(focusedId);
 }
@@ -150,6 +182,7 @@ function handleInput() {
 
 async function createNewNote() {
   if (!(await finishSaving())) return;
+  searchInput.value = ''; // Otherwise a search could hide the new note.
   // The note is only stored once something is typed, so clicking the button
   // by accident does not leave an empty note behind.
   showInEditor({ id: crypto.randomUUID(), title: '', body: '' });
@@ -169,7 +202,7 @@ async function closeNote() {
   if (!(await finishSaving())) return;
   const id = current?.id;
   showInEditor(null);
-  focusListItem(id);
+  if (!focusListItem(id)) searchInput.focus();
 }
 
 async function deleteCurrentNote() {
@@ -194,6 +227,13 @@ async function deleteCurrentNote() {
 }
 
 /* Events */
+
+searchInput.addEventListener('input', renderList);
+clearSearchButton.addEventListener('click', () => {
+  searchInput.value = '';
+  renderList();
+  searchInput.focus();
+});
 
 newNoteButton.addEventListener('click', createNewNote);
 backButton.addEventListener('click', closeNote);
@@ -230,7 +270,9 @@ try {
   notes = await getAllNotes();
   renderList();
   newNoteButton.disabled = false;
+  searchInput.disabled = false;
 } catch (error) {
   console.error('Could not load notes', error);
-  listEmpty.textContent = 'Your notes could not be loaded.';
+  listEmptyMessage.textContent = 'Your notes could not be loaded.';
+  listEmpty.hidden = false;
 }
